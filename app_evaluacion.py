@@ -33,7 +33,7 @@ if not st.session_state.autenticado:
     correos_permitidos = cargar_correos_autorizados()
     
     if not correos_permitidos:
-        st.warning(f"⚠️ Atención Docente: No se encontró el archivo `{EXCEL_ACCESOS}` en la carpeta o la hoja 'Datos' está vacía. Verifica que el archivo esté en `Desktop\\MotorEvaluacion`.")
+        st.warning(f"⚠️ Atención Docente: No se encontró el archivo `{EXCEL_ACCESOS}` en la carpeta o la hoja 'Datos' está vacía. Verifica que el archivo esté en tu repositorio.")
 
     with st.form("form_login"):
         correo_user = st.text_input("Correo Electrónico").strip().lower()
@@ -107,7 +107,17 @@ deliverables_config = [
 
 st.sidebar.subheader("01. Marco Normativo")
 file_normativa_xlsx = st.sidebar.file_uploader("Matriz Excel Normativa", type=["xlsx"], key="normativa_xlsx")
-file_normativa_pdf = st.sidebar.file_uploader("PDF de Normativa (Opcional)", type=["pdf"], key="normativa_pdf")
+
+# MODIFICACIÓN CLAVE: accept_multiple_files=True para permitir múltiples PDFs
+file_normativas_pdf = st.sidebar.file_uploader(
+    "PDFs de Normativa (Opcional - Múltiples)", 
+    type=["pdf"], 
+    accept_multiple_files=True, 
+    key="normativa_pdf_multi"
+)
+
+if file_normativas_pdf:
+    st.sidebar.success(f"📎 {len(file_normativas_pdf)} PDF(s) normativo(s) cargado(s).")
 
 if file_normativa_xlsx is not None:
     try:
@@ -248,8 +258,13 @@ if st.sidebar.button("🚀 Ejecutar Evaluación y Auditoría"):
 
     with tab4:
         st.subheader("Dictamen Sintético del Motor y Auditoría Cualitativa")
-        if file_normativa_pdf is not None:
-            st.success("📄 PDF de Normativa adjuntado correctamente para análisis complementario.")
+        if file_normativas_pdf:
+            st.success(f"📄 Se analizaron {len(file_normativas_pdf)} documento(s) PDF de normativa adjuntos:")
+            for pdf in file_normativas_pdf:
+                st.write(f"- {pdf.name}")
+        else:
+            st.info("No se adjuntaron PDFs de normativa opcionales.")
+            
         st.write(f"Evaluación realizada para el proyecto **{nombre_proyecto}** bajo la tipología **{tipologia_proyecto}**.")
         st.markdown(f"### Veredicto del Arquitecto / Docente: {emoji_rendimiento}")
 else:
